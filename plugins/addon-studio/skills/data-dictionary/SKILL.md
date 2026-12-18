@@ -229,6 +229,22 @@ Entidade com relacao (`@OneToMany`, `@OneToOne`) declara `<relationShip>` dentro
 
 Filhos: `<expression>` (opcional) e `<fields>` (obrigatorio). Cada `<field>` do `<fields>` tem `localName` (coluna da tabela atual) e `targetName` (coluna da relacionada).
 
+### Cascata da ligacao (`insert` / `update` / `removeCascade`)
+
+Os tres atributos sao as flags de cascata da ligacao no dicionario (`TDDLIG.INSERIR`, `TDDLIG.ALTERAR`, `TDDLIG.EXCLUIR`). Sao independentes e sao os **unicos** atributos de cascata que o XSD aceita no `<relation>`. Nao existe `cascade`, `remove` nem `deleteCascade`.
+
+| Cenario | `relation` | `insert` | `update` | `removeCascade` |
+|:--------|:-----------|:---------|:---------|:----------------|
+| Aba de filhos que morrem com o pai (itens, rateio, historico do registro) | `OneToMany` | `N` | `N` | `S` |
+| Aba de filhos que sobrevivem ao pai ou sao excluidos so pelo usuario | `OneToMany` | `N` | `N` | `N` |
+| Extensao 1:1 fundida na tela (`@ref-param[merge-on-root=true]`) | `OneToOne` | `S` | `S` | omitir |
+| Pesquisa / relacao 1:1 so de leitura | `OneToOne` | omitir | omitir | omitir |
+
+- **`removeCascade="S"`**: excluir o registro pai exclui junto os registros da relacionada que casam com o `<fields>`. Use quando o filho nao faz sentido sem o pai. Sem ele, uma FK fisica do filho para o pai barra a exclusao do pai enquanto houver filho.
+- **`removeCascade` e do dicionario, nao do banco.** Ele nao gera `ON DELETE CASCADE` na FK. DDL e da skill `database`.
+- **`insert`/`update` pertencem a `merge-on-root`.** O XSD restringe os dois ao `OneToOne` com `@ref-param[merge-on-root=true]`: sao eles que fazem a gravacao da tela fundida incluir/atualizar a linha da extensao. Ver skill `merge-on-root`. Fora desse caso, omita ou deixe `N`.
+- **Nao confundir com `cascade` do `@OneToMany`/`@OneToOne` Java** (`Cascade.CREATE`, `Cascade.MERGE`...). Aquele vale para o `save` do repository no codigo do addon, e este vale para o dicionario. Sao configuracoes separadas: uma nao liga a outra.
+
 ```xml
 <instance name="PrxXyzProduto">
     <description>Produtos</description>
@@ -418,6 +434,26 @@ Opcoes pra campo lista (dropdown). Cada `<option>` tem `value` (armazenado) e te
 >
 > **Regra:** `<fieldOptions>` **so** em `LISTA`. `CHECKBOX` **nao** leva `<fieldOptions>`.
 
+### Sub-tag `<properties>` (opcional)
+
+Propriedades extras do campo, uma `<prop name="...">valor</prop>` por propriedade. Cada uma vira uma linha em `TDDPCO` (propriedade de campo do dicionario). O `name` e case-sensitive.
+
+```xml
+<field name="NUMDOC" dataType="TEXTO" size="20" UITabName="__main" order="5" allowSearch="S" visibleOnSearch="S">
+    <description>Nro. Documento</description>
+    <properties>
+        <prop name="cleanOnCopy">S</prop>
+    </properties>
+</field>
+```
+
+**`cleanOnCopy`**: com `S`, o campo vem **vazio** quando o usuario duplica o registro na tela (botao de copiar do dynaform). Sem a prop, a copia leva o valor do original.
+
+- Use em campo que identifica o registro ou que nao pode se repetir: CPF/CNPJ, numero de documento externo, chave de integracao, protocolo, data de baixa/encerramento, codigo de conta. O dicionario nativo marca assim campos como `CGC_CPF` e `DTBAIXA` do Parceiro e `NFSEID` da Nota.
+- Valor sempre `S`. Para manter o valor na copia, omita a prop: nao declare `N`.
+- Vale so para a duplicacao pela tela. Nao limpa nada em insert por repository, listener, job ou integracao.
+- Nao substitui unicidade no banco: campo que nao pode repetir continua precisando de constraint (skill `database`).
+
 ---
 
 ## 1.9 Campo PESQUISA (Lookup / FK)
@@ -546,16 +582,17 @@ Workflow para gerar entidade `@JapeEntity` Java a partir do XML do dicionário �
 4. [ ] Declarar `<description>` da `<table>` (vai pra `TDDTAB.DESCRTAB`, NOT NULL).
 5. [ ] Declarar `<primaryKey>` com campos PK.
 6. [ ] Declarar `<instance>` com nome entidade + `<description>` propria da instancia. Instancia derivada de nativa? Informar `parentInstance` (+ `resourceId`).
-7. [ ] Declarar `<relationShip>` pra cada relacao. Informar `relation` (default e `OneToOne` — 1:N exige `relation="OneToMany"`) e `<expression>` quando houver filtro, `force-one-to-one` ou nome de aba.
+7. [ ] Declarar `<relationShip>` pra cada relacao. Informar `relation` (default e `OneToOne` — 1:N exige `relation="OneToMany"`) e `<expression>` quando houver filtro, `force-one-to-one` ou nome de aba. Em 1:N, decidir `removeCascade` (filho morre com o pai?). `insert`/`update` so na extensao `merge-on-root`.
 8. [ ] Declarar **todos** campos + atributos.
 9. [ ] Informar `allowSearch` e `visibleOnSearch` em **todos**.
 10. [ ] Nomes corretos: `UITabName`, `UIGroupName`, `nuCasasDecimais`, `required="S"/"N"`.
 11. [ ] Incluir `<expression>` pra calculados.
 12. [ ] Incluir `<fieldOptions>` so em `LISTA`.
-13. [ ] Usar `dataType="PESQUISA"` + `targetInstance`/`targetField`/`targetType` pra lookups.
-14. [ ] `<description>` preenchida em todos `<field>` (nao vazia). Acentos permitidos — skill `encoding` ajusta o charset depois.
-15. [ ] Nenhum `--` dentro de comentario `<!-- -->` (vale tambem para dbscript recebido de fora).
-16. [ ] Tabela nativa so ganha XML se o addon declara relacao nova nela (secao 1.10).
+13. [ ] Campo identificador ou que nao pode repetir (documento, chave externa, CPF/CNPJ)? `<prop name="cleanOnCopy">S</prop>` para a copia do registro na tela vir sem ele.
+14. [ ] Usar `dataType="PESQUISA"` + `targetInstance`/`targetField`/`targetType` pra lookups.
+15. [ ] `<description>` preenchida em todos `<field>` (nao vazia). Acentos permitidos — skill `encoding` ajusta o charset depois.
+16. [ ] Nenhum `--` dentro de comentario `<!-- -->` (vale tambem para dbscript recebido de fora).
+17. [ ] Tabela nativa so ganha XML se o addon declara relacao nova nela (secao 1.10).
 
 ## 4.2 Checklist: Gerando XML a partir de entidade Java existente
 
@@ -601,6 +638,10 @@ Workflow para gerar entidade `@JapeEntity` Java a partir do XML do dicionário �
 | `sequenceType="M"` em tabela de config, log, registro, historico ou cadastro do addon | Trocar por `sequenceType="A" sequenceField="<coluna PK>"`. `"M"` so em PK composta de FKs, codigo de negocio externo ou PK espelhada de nativa. |
 | `sequenceType="A"` sem `sequenceField`            | `sequenceField` e obrigatorio com `"A"` — informar a coluna PK que recebe a sequencia. |
 | Omitir `relation` em `<relation>` de uma relacao 1:N | Informar `relation="OneToMany"`. O default do XSD e `OneToOne` — omitir gera cardinalidade errada sem erro de validacao. |
+| `cascade="..."`, `remove="S"` ou `deleteCascade="S"` no `<relation>` | Os atributos de cascata do XSD sao so `insert`, `update` e `removeCascade`. Ver 1.7, "Cascata da ligacao". |
+| `removeCascade` em `OneToOne` ou `insert`/`update` em `OneToMany` comum | `removeCascade` e de `OneToMany`. `insert`/`update` sao da extensao `OneToOne` com `merge-on-root`. |
+| Filho 1:N que nao existe sem o pai, sem `removeCascade="S"` | Adicionar `removeCascade="S"`: senao a exclusao do pai barra na FK ou deixa filho orfao. |
+| `<prop name="cleanOnCopy">N</prop>` ou `cleanoncopy` | A prop so tem efeito com `S` e o nome e case-sensitive: `cleanOnCopy`. Para manter o valor na copia, omitir a prop. |
 | Atributos extras no `@Column` Java      | Manter **so** `name` — resto no XML.               |
 | Usar `@Expression` ou `@GeneratedValue` no Java  | Remover — vao pra `<expression>` e `sequenceType` no XML.       |
 | `@JoinColumn` com `name` e `referencedColumnName` invertidos | `name` = campo local (na tabela com `@JoinColumn`). `referencedColumnName` = campo na referenciada. Ver [`references/xml-to-java.md`](references/xml-to-java.md), seção "FK que referencia campo nao-PK". |
