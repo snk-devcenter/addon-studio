@@ -10,6 +10,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+## [3.5.7] - 2026-12-21
+
 ### Adicionado
 
 - Skill `data-dictionary` mapeia a cascata do `<relation>` (`insert`, `update`, `removeCascade`) por cenário e documenta a propriedade de campo `cleanOnCopy`, que limpa o campo quando o usuário duplica o registro na tela.
@@ -547,7 +549,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 - Versão inicial do plugin `addon-studio`.
 
-[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.6...HEAD
+[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...HEAD
+[3.5.7]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.6...v3.5.7
 [3.5.6]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.5...v3.5.6
 [3.5.5]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.4...v3.5.5
 [3.5.4]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.3...v3.5.4
