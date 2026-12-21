@@ -10,6 +10,10 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+### Adicionado
+
+- Skill `data-dictionary` mapeia a cascata do `<relation>` (`insert`, `update`, `removeCascade`) por cenário e documenta a propriedade de campo `cleanOnCopy`, que limpa o campo quando o usuário duplica o registro na tela.
+
 ## [3.5.6] - 2026-11-27
 
 ### Adicionado
