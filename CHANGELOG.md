@@ -10,6 +10,14 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+### Adicionado
+
+- Skill `data-dictionary` documenta a aba filha de pai com chave composta: ligação por todos os campos da chave já no primeiro deploy, como corrigir ligação que subiu parcial e como conferir no `server.log` e no dicionário.
+
+### Corrigido
+
+- Skill `data-dictionary` deixa de mostrar `@form-filter` em aba `OneToMany`: o exemplo passa a ser de pesquisa, que é o que o `@form-filter` filtra.
+
 ## [3.5.7] - 2026-12-21
 
 ### Adicionado

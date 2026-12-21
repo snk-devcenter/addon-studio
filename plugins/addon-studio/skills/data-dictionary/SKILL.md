@@ -279,6 +279,8 @@ Configura o relacionamento e/ou filtra a entidade destino. Aceita **tres formato
 
 Pode depender de campo dos **dois** formularios. Alias `form.` = formulario de origem; alias `this.` = formulario de destino.
 
+> **`@form-filter` filtra a pesquisa, nao a aba.** Ele restringe as opcoes que o campo de pesquisa da relacao oferece no formulario de origem (ex.: so locais de entrega do parceiro da nota). Nao restringe as linhas de uma aba `OneToMany`. Para isso, use o filtro simples (formato 3) ou corrija os campos da ligacao.
+
 **3) Filtro simples** — depende so da entidade destino. Alias `this.`.
 
 ```xml
@@ -290,11 +292,11 @@ Pode depender de campo dos **dois** formularios. Alias `form.` = formulario de o
     </fields>
 </relation>
 
-<!-- 2) @form-filter: cruza campo do form de origem (form.) com o destino (this.) -->
-<relation entityName="PrxXyzVinculo" relation="OneToMany">
-    <expression><![CDATA[@form-filter[EXISTS (SELECT 1 FROM PRXXYZCTR C WHERE C.CODEMP = form.CODEMP AND this.CODVINCULO = C.CODVINCULO)]]]></expression>
+<!-- 2) @form-filter: a pesquisa de local so oferece locais do parceiro do form de origem -->
+<relation entityName="PrxXyzLocalEntrega" relation="OneToOne">
+    <expression><![CDATA[@form-filter[this.CODPARC = form.CODPARC]]]></expression>
     <fields>
-        <field localName="CODPRODUTO" targetName="CODPRODUTO"/>
+        <field localName="CODLOCAL" targetName="CODLOCAL"/>
     </fields>
 </relation>
 
@@ -308,6 +310,56 @@ Pode depender de campo dos **dois** formularios. Alias `form.` = formulario de o
 ```
 
 > `force-one-to-one` decide **OneToOne vs aba** no dynaform; `description=` nomeia a aba. Omitir `<expression>` na geracao perde cardinalidade correta, filtro e nome de aba — o XSD nao exige, entao a falta e silenciosa.
+
+### Aba filha de pai com chave composta
+
+Pai com chave de 2+ campos e aba `OneToMany`: a filha herda **todos** os campos da chave do pai e acrescenta a propria sequencia no fim. A `<relation>` no pai liga por **todos** esses campos.
+
+```xml
+<!-- PRXXYZCAB.xml: pai com chave (CODEMP, NUCONTRATO) -->
+<instance name="PrxXyzContrato">
+    <description>Contratos</description>
+    <relationShip>
+        <relation entityName="PrxXyzParcela" relation="OneToMany" insert="N" update="N" removeCascade="S">
+            <fields>
+                <field localName="CODEMP" targetName="CODEMP"/>
+                <field localName="NUCONTRATO" targetName="NUCONTRATO"/>
+            </fields>
+        </relation>
+    </relationShip>
+</instance>
+
+<!-- PRXXYZPAR.xml: filha -->
+<table name="PRXXYZPAR" sequenceType="A" sequenceField="SEQPARCELA">
+    <description>Parcelas do Contrato</description>
+    <primaryKey>
+        <field name="CODEMP"/>
+        <field name="NUCONTRATO"/>
+        <field name="SEQPARCELA"/>
+    </primaryKey>
+    <instances>
+        <instance name="PrxXyzParcela">
+            <description>Parcelas</description>
+        </instance>
+    </instances>
+    ...
+</table>
+```
+
+- `sequenceType="A"` com `sequenceField` = sequencia da filha. A numeracao recomeca a cada registro do pai.
+- O campo pode ter outro nome na filha: `localName` e a coluna do pai, `targetName` a da filha.
+
+**Regras:**
+
+1. **Ligar por todos os campos ja no primeiro deploy.** A ligacao (`TDDLIG` + um registro por campo em `TDDLGC`) e gravada quando nasce. Os deploys seguintes **nao acrescentam** campo que entrou depois no `<fields>`: o XML fica certo e o dicionario continua com a ligacao parcial.
+2. **Ligacao parcial com `removeCascade="S"` apaga demais.** Excluir um pai apaga os filhos de todos os pais que compartilham a parte da chave que foi ligada.
+3. **Nao contornar ligacao parcial** com filtro no JS da tela, `@form-filter` (nao filtra aba, ver acima), listener de exclusao ou chave simples artificial. Corrija a ligacao.
+4. **Corrigir ligacao que ja subiu parcial:**
+   - **tabela ainda nao publicada em versao:** renomeie a instancia da filha para a ligacao nascer de novo, completa. A instancia antiga fica orfa no dicionario e nao atrapalha. Renomear arrasta todas as referencias ao nome: `@JapeEntity(entity = "...")` da filha (skill `entity`), `entityName` de toda `<relation>`, `targetInstance` de pesquisa, menu/`dynamicForm` e dataset de tela HTML5;
+   - **tabela ja publicada:** pare e pergunte ao dev.
+   - **Nunca** corrija por dbscript nem por INSERT manual em `TDDLIG`, `TDDLGC`, `TDDINS` ou `TDDCAM`. O registro manual some quando o dicionario e recriado (ex.: deploy de outra branch no mesmo servidor).
+
+Conferencia pos-deploy (log e query no dicionario): [`references/aba-filha-chave-composta.md`](references/aba-filha-chave-composta.md).
 
 ---
 
@@ -582,7 +634,7 @@ Workflow para gerar entidade `@JapeEntity` Java a partir do XML do dicionário �
 4. [ ] Declarar `<description>` da `<table>` (vai pra `TDDTAB.DESCRTAB`, NOT NULL).
 5. [ ] Declarar `<primaryKey>` com campos PK.
 6. [ ] Declarar `<instance>` com nome entidade + `<description>` propria da instancia. Instancia derivada de nativa? Informar `parentInstance` (+ `resourceId`).
-7. [ ] Declarar `<relationShip>` pra cada relacao. Informar `relation` (default e `OneToOne` — 1:N exige `relation="OneToMany"`) e `<expression>` quando houver filtro, `force-one-to-one` ou nome de aba. Em 1:N, decidir `removeCascade` (filho morre com o pai?). `insert`/`update` so na extensao `merge-on-root`.
+7. [ ] Declarar `<relationShip>` pra cada relacao. Informar `relation` (default e `OneToOne` — 1:N exige `relation="OneToMany"`) e `<expression>` quando houver filtro, `force-one-to-one` ou nome de aba. Em 1:N, decidir `removeCascade` (filho morre com o pai?). `insert`/`update` so na extensao `merge-on-root`. Aba filha de pai com chave composta: `<fields>` com **todos** os campos da chave ja no primeiro deploy (secao 1.7).
 8. [ ] Declarar **todos** campos + atributos.
 9. [ ] Informar `allowSearch` e `visibleOnSearch` em **todos**.
 10. [ ] Nomes corretos: `UITabName`, `UIGroupName`, `nuCasasDecimais`, `required="S"/"N"`.
@@ -642,6 +694,9 @@ Workflow para gerar entidade `@JapeEntity` Java a partir do XML do dicionário �
 | `removeCascade` em `OneToOne` ou `insert`/`update` em `OneToMany` comum | `removeCascade` e de `OneToMany`. `insert`/`update` sao da extensao `OneToOne` com `merge-on-root`. |
 | Filho 1:N que nao existe sem o pai, sem `removeCascade="S"` | Adicionar `removeCascade="S"`: senao a exclusao do pai barra na FK ou deixa filho orfao. |
 | `<prop name="cleanOnCopy">N</prop>` ou `cleanoncopy` | A prop so tem efeito com `S` e o nome e case-sensitive: `cleanOnCopy`. Para manter o valor na copia, omitir a prop. |
+| Aba filha de pai com chave composta ligada por parte da chave | `<fields>` com todos os campos da chave do pai. Se ja subiu parcial, acrescentar o campo no XML nao corrige: ver regra 4 em 1.7, "Aba filha de pai com chave composta". |
+| `@form-filter` para restringir as linhas de uma aba `OneToMany` | `@form-filter` so filtra a pesquisa. Na aba, use filtro simples (`this.CAMPO = ...`) ou corrija os campos da ligacao. |
+| `Propriedade 'X' nao existe para o ValueObject` depois de trocar a chave de uma tabela | Metadado antigo em cache no navegador. Fechar a tela, recarregar com Ctrl+Shift+R e, se persistir, reiniciar o servidor. |
 | Atributos extras no `@Column` Java      | Manter **so** `name` — resto no XML.               |
 | Usar `@Expression` ou `@GeneratedValue` no Java  | Remover — vao pra `<expression>` e `sequenceType` no XML.       |
 | `@JoinColumn` com `name` e `referencedColumnName` invertidos | `name` = campo local (na tabela com `@JoinColumn`). `referencedColumnName` = campo na referenciada. Ver [`references/xml-to-java.md`](references/xml-to-java.md), seção "FK que referencia campo nao-PK". |
