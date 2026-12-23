@@ -1,7 +1,7 @@
 ---
 name: database
 description: Cria, audita e padroniza dbscripts Sankhya (`dbscripts/V<NNN>-*.xml`) com migrations dual MSSQL/Oracle. Cobre convenções de nomenclatura, mapeamento de tipos (`NUMBER`/`NUMERIC`/`INT`/`FLOAT`/`DECIMAL`/`VARCHAR`/`VARCHAR2`/`CHAR`/`DATE`/`DATETIME`/`TIMESTAMP`), estrutura `<sql>`/`<mssql>`/`<oracle>` e atributos `executar`/`tipoObjeto`/`nomeObjeto`. Use ao adicionar, alterar, revisar, padronizar ou auditar arquivos em `dbscripts/`, ao adicionar coluna, tabela, índice ou constraint (`ALTER TABLE`, `CREATE INDEX`, `NOT NULL`, PK/FK), ao popular dados de configuração ou parametrização inicial do módulo (seed/carga de linhas), quando o dev pergunta o que falta para o banco do cliente pegar um campo novo na atualização do addon, ao mapear tipos entre Oracle e MSSQL (função SQL portável — `NVL`, `SYSDATE`, `TRUNC` — é `macros`), ou ao tocar em SQL com tags `<mssql>`/`<oracle>`. `NOT NULL` na coluna é aqui; exigir valor preenchido (string vazia, regra de preenchimento) é `listener`. NÃO usar para coluna nova em tabela nativa (`ALTER TABLE` em `TGF*`/`TSI*`) — isso é `merge-on-root`.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
@@ -219,7 +219,7 @@ Abreviacoes padrao ecossistema Sankhya:
 
 - Scripts atômicos, fáceis auditar
 - Granularidade rollback/diagnóstico
-- Padrão único (`ALTER TABLE ADD`) tabelas novas e tabelas nativas
+- Padrão único (`ALTER TABLE ADD`) para toda coluna não-PK
 
 ---
 
@@ -458,12 +458,10 @@ V003-CREATE_TABLE_PRXXYZIPA.xml
 12. **Campos auditoria** — `DHALTER DATE`, `DHCREATE DATE` e `CODUSU NUMBER(10)` **opcionais**. Perguntar usuário se deseja incluir
 13. **Sem ponto-e-vírgula** — não colocar `;` no final SQL
 14. **`ordem` única** — cada `<sql>` no mesmo arquivo com `ordem` distinta
-15. **Não alterar tabelas nativas** — só adicionar colunas customizadas com prefixo addon
-16. **Prefixo coluna customizada** — usar `<PREFIXO_ADDON>_` em colunas adicionadas em tabelas nativas
-17. **PK sequencial sem `ID`** — usar `COD*` para cadastros e `NU*` para movimentos/documentos
-18. **CHECK para domínio fechado** — campo `LISTA` (valores das `<option>`) e `CHECKBOX` (`'S'`/`'N'`) exigem `CK_<TABELA>_<COLUNA>` em `<sql>` próprio, `tipoObjeto="CONSTRAINT"`, após o `ALTER TABLE ADD` da coluna
-19. **CHECK imutável** — mudar opções = DROP + recreate em novo `V<NNN>`, com `UPDATE` de migração antes se houver dado fora do novo domínio
-20. **Seed nunca fixa PK literal** — tabela do addon tem PK automática (dicionário), então `INSERT` de dados iniciais deriva a chave (`MAX(<PK>)+1`) e usa `WHERE NOT EXISTS` pela **chave de negócio**, nunca pela PK. Registro único de configuração: preferir que nasça pela tela/aplicação, sem seed
+15. **PK sequencial sem `ID`** — usar `COD*` para cadastros e `NU*` para movimentos/documentos
+16. **CHECK para domínio fechado** — campo `LISTA` (valores das `<option>`) e `CHECKBOX` (`'S'`/`'N'`) exigem `CK_<TABELA>_<COLUNA>` em `<sql>` próprio, `tipoObjeto="CONSTRAINT"`, após o `ALTER TABLE ADD` da coluna
+17. **CHECK imutável** — mudar opções = DROP + recreate em novo `V<NNN>`, com `UPDATE` de migração antes se houver dado fora do novo domínio
+18. **Seed nunca fixa PK literal** — tabela do addon tem PK automática (dicionário), então `INSERT` de dados iniciais deriva a chave (`MAX(<PK>)+1`) e usa `WHERE NOT EXISTS` pela **chave de negócio**, nunca pela PK. Registro único de configuração: preferir que nasça pela tela/aplicação, sem seed
 
 ---
 

@@ -17,6 +17,23 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 ### Corrigido
 
 - Skill `data-dictionary` deixa de mostrar `@form-filter` em aba `OneToMany`: o exemplo passa a ser de pesquisa, que é o que o `@form-filter` filtra.
+- Scripts Python de conversão da skill `encoding` e do sub-agent `troubleshooter` deixam de esvaziar o arquivo quando há caractere fora do ISO-8859-1 (travessão, aspas curvas): o arquivo fica intacto e o script avisa.
+
+## [3.5.8] - 2026-12-22
+
+### Alterado
+
+- Skill `build` usa `./gradlew` como padrão e `gradle` só em projeto sem wrapper; skills `sankhya-js` e `retrofit` seguem a mesma forma.
+- Sub-agent `addon-reviewer` trata `serviceName` sem sufixo `SP` como blocker.
+- Skill `controller` apresenta o controller fino como boa prática também no checklist.
+
+### Corrigido
+
+- Skill `callback` agenda integração externa com `AfterCommit` ou tabela-fila + `@Job`: `CompletableFuture` disparava antes do commit e a chamada saía mesmo com rollback.
+- Skill `database` e sub-agent `dbscript-builder` deixam de autorizar coluna nova em tabela nativa, em contradição com a regra de tabela de extensão.
+- Sub-agent `dbscript-builder` gera coluna decimal como `FLOAT(53)`/`FLOAT(126)`, igual à skill `database`.
+- Skill `business-rule` esclarece que `afterUpdate` ainda roda dentro da transação.
+- Frontmatter das skills declara a licença `MIT`, a mesma do repositório.
 
 ## [3.5.7] - 2026-12-21
 
@@ -557,7 +574,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 - Versão inicial do plugin `addon-studio`.
 
-[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...HEAD
+[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.8...HEAD
+[3.5.8]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...v3.5.8
 [3.5.7]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.6...v3.5.7
 [3.5.6]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.5...v3.5.6
 [3.5.5]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.4...v3.5.5

@@ -1,7 +1,7 @@
 ---
 name: sankhya-js
 description: Tela HTML5 que **você desenha**, com layout e lógica próprios em `src/main/webapp/html5/<Tela>/` (módulo `<addon>-vc`, AngularJS 1.x sobre o framework proprietário `sankhya-js`/módulo `snk`). Sinal prático: se a tela chama um endpoint/serviço do addon, tem `.js`/`.html` próprios ou i18n de template, é aqui; se ela só grava direto na tabela e foi gerada pelo dicionário, é `data-dictionary`. Use ao criar, alterar, revisar ou depurar tela do addon; ao traduzir ou trocar textos e rótulos que moram no template/`.properties` sob `webapp/html5/`; ao gerar tela com `gradle gerarTela`; ao consumir um `@Controller ...SP` do próprio addon a partir da tela; quando o pedido é "tela onde o usuário preenche um formulário e envia para o meu endpoint/serviço" ou "tela com botão que chama meu controller" — formulário que envia para endpoint do addon é aqui, não dicionário nem `.jsp`; ao montar dynaform sobre `<instance>` do dicionário; ao registrar a tela no menu via `<ui url="/$ctx/<Tela>.xhtml5">`; ou ao tocar em `.js`/`.html`/`.css` sob `webapp/html5/`. Cobre `sk-application`, `sk-dynaform`, `sk-dataset`, `sk-datagrid`, `sk-form`, `sk-wizard`, `sk-navigator`, `sk-pesquisa-input`, `sk-text-input`, `sk-file-input`, `sk-accordion`, `sk-list`, `SanPopup`, `PopUpParameter`, `MessageUtils`, `WaitWindow`, `SnackbarService`, `ServiceProxy`, `MetadataProvider`, `StringUtils`, `DateUtils`, `NumberUtils`, `SkConstants`, `SkComponentRegistry`, `SkWorkspace`. NÃO usar para tela `.jsp` servida pelo add-on (`webapp/jsp/`, taglib `sankhyaUtil`, `<snk:query>`, `<snk:load/>`) nem para painel/dashboard denso de leitura com layout próprio — isso é `jsp`. NÃO usar para label de campo ou de menu de tela do dicionário — isso é `data-dictionary`. NÃO usar para arredondar, formatar moeda/data ou tratar null quando o dev não cita tela/`.js`/HTML — isso é Java do addon, skill `sankhya-utils`; os `StringUtils`/`DateUtils`/`NumberUtils` daqui são os do `.js` da tela. NÃO usar para o frontend novo de Design System (`snk-application` Stencil/web components em `frontend/<App>`, `gradle compileDS`), React ou Flex.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 — telas HTML5 do módulo `<addon>-vc` (AngularJS 1.x + framework `sankhya-js`). Arquivos do `webapp` em UTF-8.
 ---
 
@@ -30,7 +30,7 @@ Telas ficam no módulo web do addon (`<addon>-vc`, plugin Gradle `war`):
 datadictionary/MENU_<id>.xml     # <ui url="/$ctx/<Tela>.xhtml5"> registra a tela
 ```
 
-Scaffold oficial: **`gradle gerarTela -Ptela=<Tela>`** (task do plugin Gradle do Studio). Com `-Pinstancia=<Instance>` gera a variante dynaform já ligada a uma `<instance>` do dicionário. Detalhes, arquivos gerados e registro no menu: [references/addon-screen.md](references/addon-screen.md).
+Scaffold oficial: **`./gradlew gerarTela -Ptela=<Tela>`** (task do plugin Gradle do Studio). Com `-Pinstancia=<Instance>` gera a variante dynaform já ligada a uma `<instance>` do dicionário. Detalhes, arquivos gerados e registro no menu: [references/addon-screen.md](references/addon-screen.md).
 
 ---
 
@@ -203,5 +203,5 @@ Sem cache por padrão (`_useInternalCache = false`): cada chamada vai ao servido
 - `controller` — o `@Controller(serviceName = "<Nome>SP")` que a tela chama via `ServiceProxy`
 - `data-dictionary` — `<instance>` usada em `sk-entity-name` e o `<ui>` que registra a tela no menu
 - `entity` — entidade JAPE por trás da instância
-- `build` — `gradle deployAddon` empacota o `webapp` do módulo `-vc`
+- `build` — `./gradlew deployAddon` empacota o `webapp` do módulo `-vc`
 - `encoding` — ISO-8859-1 vale para `.java`/`.xml`/`.kt`/`.properties`; o `webapp` fica em UTF-8

@@ -16,7 +16,7 @@ Marketplace Claude Code (`snk-devcenter`) + o plugin `addon-studio` (skills e su
 ├── tools/skill-trigger-audit/          # esteira de auditoria de disparo das skills
 └── plugins/addon-studio/
     ├── .claude-plugin/plugin.json      # manifest do plugin       [versão]
-    ├── hooks/                          # mod TypeScript: encoding, escopo de projeto e regras do ADDON.md
+    ├── hooks/                          # mod TypeScript: encoding, lint de fonte, escopo de projeto, regras do ADDON.md e aviso de atualização
     ├── agents/                         # sub-agents
     └── skills/<nome>/SKILL.md          # 1 diretório por skill
 ```

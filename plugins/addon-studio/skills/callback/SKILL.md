@@ -1,7 +1,7 @@
 ---
 name: callback
 description: Cria, revisa e refatora callbacks de documento Sankhya com `@Callback` (`ICustomCallBack` + `CallbackWhen` + `CallbackEvent`) — hooks que a plataforma dispara na inclusão/alteração do cabeçalho da nota, na confirmação pela Central de Vendas, na confirmação pelo Portal de Vendas e no faturamento em lote do portal. Use ao criar, alterar, revisar, auditar ou padronizar lógica que roda antes ou depois de confirmar documento comercial (pedido, nota de venda e também **nota de entrada/compra**), ao gerar ou emitir documento auxiliar antes da confirmação, ao abortar a confirmação com exceção, ao reagir ao resultado da confirmação inclusive quando ela falhou, ao interceptar inclusão/alteração de cabeçalho vinda dos portais ou de integração, ao interceptar o faturamento em lote no portal, ao trabalhar com classes `*Callback.java`, ou ao tocar em código com `@Callback`/`ICustomCallBack`. É também a skill de quem precisa descobrir **qual** `CallbackEvent` corresponde à tela: Central e Portal disparam eventos diferentes, e o par `when`/`event` errado compila, sobe e nunca dispara. NÃO usar quando a regra é do barramento comercial de nota de saída pela interface `Regra` + `ContextoRegra` — liberação, bloqueio ou aprovação por limite de crédito é `@BusinessRule`, skill `business-rule`, inclusive quando o dev fala em impedir o **faturamento do pedido**: aqui o faturamento é só o gancho `PROCESS_BILLING` do lote do portal, nunca a regra que barra o documento por limite. NÃO usar para evento CRUD de entidade JAPE (`PersistenceEventAdapter`) — isso é `@Listener`, skill `listener`; inclusão de documento pelos portais **não** passa por CRUD JAPE. NÃO usar para rotina disparada por clique do usuário na grade (`AcaoRotinaJava`) — isso é `action-button`.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
@@ -111,7 +111,7 @@ Os três são obrigatórios: omitir qualquer um quebra o build com `O atributo '
 | `BEFORE` | Antes do corpo da operação, na transação do documento.  | Validar e **abortar** (exceção), preparar dado, emitir documento auxiliar que a operação exige. |
 | `AFTER`  | Ao final da operação — **inclusive quando ela falhou**. | Reagir ao resultado, disparar integração, registrar histórico. Comece checando `error`.     |
 
-`AFTER` **não é pós-commit**: ainda está dentro do fluxo (e da transação) da operação. Efeito colateral externo vai em mecanismo assíncrono, como em `@BusinessRule`.
+`AFTER` **não é pós-commit**: ainda está dentro do fluxo (e da transação) da operação. Efeito colateral externo é agendado para depois do commit com `AfterCommit` (skill `listener`, seção 9), como em `@BusinessRule`.
 
 ---
 
@@ -194,13 +194,17 @@ public Object call(String id, Map<String, Object> data) {
     if (erro != null) return null;   // confirmacao falhou — nao integrar
 
     BigDecimal nuNota = (BigDecimal) data.get("nunota");
-    CompletableFuture.runAsync(() -> integracaoService.enviar(nuNota));
+    try {
+        afterCommit.run(() -> integracaoService.enviar(nuNota));   // AfterCommit injetado — skill listener, secao 9
+    } catch (Exception e) {
+        throw new IllegalStateException("Falha ao agendar integracao da nota " + nuNota, e);
+    }
     return null;
 }
 ```
 
 - **Ordem não é garantida.** Vários callbacks podem estar registrados no mesmo evento (outros add-ons, configuração do ambiente). Nunca faça um depender do outro nem do que outro gravou.
-- **Velocidade.** Roda dentro da transação da confirmação: milissegundos. Chamada externa (HTTP, e-mail, fila) sempre assíncrona.
+- **Velocidade.** Roda dentro da transação da confirmação: milissegundos. Chamada externa (HTTP, e-mail, fila) só depois do commit: `AfterCommit`, ou tabela-fila + `@Job` se a entrega não pode se perder. `CompletableFuture`/`ExecutorService` direto no callback dispara antes do commit.
 - **Classe enxuta (boa prática).** O `call` filtra o evento e delega a regra para outra classe injetada (ex.: service `@Component`) — a organização em camadas é do projeto.
 - **`@Transactional` no service chamado daqui: confira o `TxType`.** O callback já roda dentro da sessão e da transação da operação. `@Transactional` bare (`REQUIRED`, o default) entra nessa transação — caso seguro. `REQUIRES_NEW` suspende a transação da operação e commita por conta própria: se a operação for revertida depois, o que ele gravou fica. `NOT_SUPPORTED` roda fora dela e não participa do commit/rollback. Nada falha na hora — o bug só aparece quando a operação dá erro depois da chamada.
 
@@ -226,7 +230,7 @@ public Object call(String id, Map<String, Object> data) {
 | Ler `data.get("bRegras")` num evento de confirmação     | A chave é `bregras` minúscula nesses eventos                                 |
 | `AFTER` assumindo que a operação deu certo              | Checar `data.get("error")` antes de qualquer efeito                          |
 | Exceção para dar um aviso ao usuário                    | `bRegras.addMensagem(...)`; exceção é para abortar                           |
-| Chamada síncrona a API/Web Service                      | `CompletableFuture`, `ExecutorService` ou JMS                                |
+| Chamada a API/Web Service dentro do callback            | `AfterCommit` (depois do commit) ou tabela-fila + `@Job`                     |
 | `new` em dependência gerenciada                         | Injetar via construtor com `@Inject`                                         |
 | Usar `INSERTION` para reagir a CRUD de tabela           | Usar `@Listener`                                                             |
 
@@ -242,7 +246,7 @@ public Object call(String id, Map<String, Object> data) {
 6. [ ] Injetar dependências via construtor com `@Inject`.
 7. [ ] Ler `data` com as chaves e tipos exatos do evento (seção 6) — atenção a `bregras` vs `bRegras`.
 8. [ ] `AFTER`: checar `data.get("error")` na primeira linha.
-9. [ ] Delegar a lógica para Service (`@Component`); integração externa assíncrona.
+9. [ ] Delegar a lógica para Service (`@Component`); integração externa via `AfterCommit` ou tabela-fila + `@Job`.
 10. [ ] `return null` no fim — o retorno é descartado.
 11. [ ] Registrar no módulo Guice os **services injetados**; a classe do callback não precisa de binding. Ver `dependency-injection`.
 

@@ -1,13 +1,11 @@
 ---
 name: encoding
 description: Converte e audita encoding de arquivos-fonte Sankhya (`.java`, `.xml`, `.kt`, `.properties`) para ISO-8859-1 via `iconv` ou Python. Use sempre que conteúdo gerado por LLM tiver sido salvo em UTF-8, ao auditar charset de arquivos do projeto, ao revisar arquivos com caracteres acentuados, quando acento aparece trocado/embaralhado no log, no navegador ou na tela (`Ã`, `?`, `PedidoNAo`), quando o build reclama de caractere inválido ou `unmappable character`, ao diagnosticar erros de build/runtime relacionados a charset, ou quando Sankhya exigir Latin-1.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
 # Codificacao de Arquivos — Addon Studio 2.0
-
-> **REGRA CRITICA — SEM EXCECOES**
 
 Todo arquivo `.java`, `.xml`, `.kt` e `.properties` em projetos Addon Studio **deve ser salvo em ISO-8859-1 (Latin-1)**.
 
@@ -68,13 +66,16 @@ find . -name "*.java" -exec sh -c '
 
 `iconv` nao esta disponivel nativamente no Windows. Use Python3 (disponivel em `python.org` ou Microsoft Store):
 
+> Converta em memoria **antes** de abrir para escrita: `open(p, 'w')` zera o arquivo na hora, e um
+> caractere fora do Latin-1 (`—`, aspas curvas) faz a conversao falhar com o conteudo ja perdido.
+
 ```python
 # Arquivo especifico — so converte se estiver de fato em UTF-8
 python3 -c "
 import sys
 p = sys.argv[1]
-c = open(p, 'r', encoding='utf-8').read()
-open(p, 'w', encoding='iso-8859-1').write(c)
+c = open(p, 'rb').read().decode('utf-8').encode('iso-8859-1')
+open(p, 'wb').write(c)
 " arquivo.java
 ```
 
@@ -85,12 +86,12 @@ import os, glob
 for ext in ('**/*.java', '**/*.xml', '**/*.kt', '**/*.properties'):
     for p in glob.glob(ext, recursive=True):
         try:
-            c = open(p, 'r', encoding='utf-8').read()
-            open(p, 'w', encoding='iso-8859-1').write(c)
+            c = open(p, 'rb').read().decode('utf-8').encode('iso-8859-1')
+            open(p, 'wb').write(c)
         except UnicodeDecodeError:
             pass  # nao esta em UTF-8 (ja Latin-1) — nao tocar
         except UnicodeEncodeError:
-            print('PERDA: U+FFFD ou char fora do Latin-1 em', p, '-- restaure via git antes de converter')
+            print('NAO CONVERTIDO:', p, '-- U+FFFD: restaure via git; outro char fora do Latin-1: troque ou escape')
 "
 ```
 
@@ -124,12 +125,12 @@ else
 import sys, os
 for p in sys.argv[1:]:
     try:
-        c = open(p, 'r', encoding='utf-8').read()
-        open(p, 'w', encoding='iso-8859-1').write(c)
+        c = open(p, 'rb').read().decode('utf-8').encode('iso-8859-1')
+        open(p, 'wb').write(c)
     except UnicodeDecodeError:
         pass  # nao esta em UTF-8 (ja Latin-1) — nao tocar
     except UnicodeEncodeError:
-        print('PERDA: U+FFFD ou char fora do Latin-1 em', p, '-- restaure via git antes de converter')
+        print('NAO CONVERTIDO:', p, '-- U+FFFD: restaure via git; outro char fora do Latin-1: troque ou escape')
 " $FILES
 fi
 
