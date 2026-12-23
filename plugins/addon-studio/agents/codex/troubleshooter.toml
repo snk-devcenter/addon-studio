@@ -62,7 +62,8 @@ try:
     text = raw.decode('utf-8')
 except UnicodeDecodeError:
     sys.exit(0)  # ja esta em ISO-8859-1
-open(p, 'w', encoding='iso-8859-1').write(text)
+data = text.encode('iso-8859-1')  # antes do open: 'wb' zera o arquivo
+open(p, 'wb').write(data)
 PY
 ```
 

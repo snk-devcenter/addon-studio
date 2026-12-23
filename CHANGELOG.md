@@ -10,6 +10,10 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+### Corrigido
+
+- Scripts Python de conversão da skill `encoding` e do sub-agent `troubleshooter` deixam de esvaziar o arquivo quando há caractere fora do ISO-8859-1 (travessão, aspas curvas): o arquivo fica intacto e o script avisa.
+
 ## [3.5.8] - 2026-12-22
 
 ### Alterado
