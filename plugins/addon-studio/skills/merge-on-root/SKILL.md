@@ -1,7 +1,7 @@
 ---
 name: merge-on-root
 description: Estende uma entidade com campos novos sem criar coluna na tabela dela — tabela de extensão com a mesma PK, ligada por `@OneToOne` com `@ref-param[merge-on-root=true]`, que a plataforma funde na tela e no registro da entidade raiz. É o caminho oficial para guardar informação nova em entidade nativa do Sankhya (Parceiro, Produto, Nota, TOP...). Use quando o dev pedir campo novo, coluna nova ou "guardar mais um dado" num cadastro ou documento nativo — "preciso de um campo a mais na tela de Parceiros", "adicionar uma flag no produto", "gravar X junto da nota" —, ao estender tabela do próprio addon sem mexer nela, ou ao revisar `<nativeTable>` com `<fields>`, `ALTER TABLE` em tabela nativa (`TGF*`, `TSI*`, `TCS*`) ou instância nova sobre tabela nativa. Em tabela nativa que o projeto ainda não declara em `<nativeTable>`, a resposta nunca é `ALTER TABLE` nem `<field>` dentro de `<nativeTable>`: o campo vai para a tabela de extensão; tabela que o projeto já estende por `<nativeTable>` segue o padrão que já usa. A tabela de extensão inteira (dbscript, XML e Java) é desta skill. NÃO usar para tabela nova do addon sem relação com entidade existente — isso é a skill `data-dictionary` (ou o sub-agent `entity-architect`, quando XML, dbscript e entidade nascem juntos); nem para relacionamento 1:N (aba separada), que é `<relation relation="OneToMany">` da `data-dictionary`.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 

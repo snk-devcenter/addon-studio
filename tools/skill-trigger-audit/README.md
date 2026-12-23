@@ -75,7 +75,8 @@ description para o modelo mais fraco piora o catálogo para os outros.
 Ela pergunta ao agente "você carregaria skill?", o que força uma deliberação que a sessão real
 não faz. Logo mede **discriminação** (olhando o catálogo, escolhe certo?), não **saliência**
 (para pra olhar?). Saliência não cabe em `description`: depende de instrução always-on —
-`docs/ADDON.md` via `/addon-studio:init`, ou o hook `SessionStart` do plugin como piso.
+`docs/ADDON.md` via `/addon-studio:init`, ou o hook `prompt.context` do plugin
+(`hooks/session-rules.ts`) como piso.
 
 O campo `saliencia` (o `s` da matriz) é o palpite do próprio modelo sobre isso, guardado para
 a confiança não carregar esse desconto. Não entra no gate: é autodeclarado numa situação em

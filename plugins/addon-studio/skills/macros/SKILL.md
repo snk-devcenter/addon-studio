@@ -1,7 +1,7 @@
 ---
 name: macros
 description: Macros SQL do MacroTranslator Sankhya (`dbDate`, `nullValue`, `ignorecase`, `normalizeText`, `truncMonth`, `yearMonth`, `addMonths`) para portabilidade Oracle/MSSQL. Use ao escrever, revisar, auditar ou portar SQL em `queries/`, `datadictionary/` ou `@NativeQuery`, ao ver `NVL`, `ISNULL`, `COALESCE`, `SYSDATE`, `GETDATE`, `TRUNC(`, `SUBSTR` ou `UPPER` em SQL do addon, ao identificar oportunidades de substituir SQL específico de banco por macro, ou ao diagnosticar diferenças de comportamento entre Oracle e MSSQL. NÃO usar em `dbscripts/` — lá cada tag `<mssql>`/`<oracle>` usa a sintaxe nativa do banco (skill `database`).
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 

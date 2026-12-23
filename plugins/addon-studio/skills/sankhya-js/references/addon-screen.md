@@ -40,8 +40,8 @@ settings.gradle
 ## Gerar a tela
 
 ```bash
-gradle gerarTela -Ptela=<Tela>                          # tela em branco
-gradle gerarTela -Ptela=<Tela> -Pinstancia=<Instance>   # tela dynaform sobre a instância
+./gradlew gerarTela -Ptela=<Tela>                          # tela em branco
+./gradlew gerarTela -Ptela=<Tela> -Pinstancia=<Instance>   # tela dynaform sobre a instância
 ```
 
 Sem `-Ptela` a task falha com `informe o parametro "-Ptela=NomeTela" com o nome da tela desejado`.
@@ -219,7 +219,7 @@ angular.module('<Tela>App').controller('<Algo>Controller', [/* ... */]);
 
 ## Empacotamento e deploy
 
-`gradle deployAddon` (skill `build`) empacota o módulo `-vc` junto com o `-model` no artefato do addon. Não há Grunt, npm, bundler ou minificação no caminho: os arquivos vão como estão para o servidor. Consequências:
+`./gradlew deployAddon` (skill `build`) empacota o módulo `-vc` junto com o `-model` no artefato do addon. Não há Grunt, npm, bundler ou minificação no caminho: os arquivos vão como estão para o servidor. Consequências:
 
 - Erro de sintaxe em `.js` só aparece no navegador, em runtime.
 - Nada de `import`/`export` ES module — os scripts são carregados por `<script src>`.
@@ -229,7 +229,7 @@ angular.module('<Tela>App').controller('<Algo>Controller', [/* ... */]);
 
 ## Checklist de tela nova
 
-1. [ ] `gradle gerarTela -Ptela=<Tela>` (com `-Pinstancia=` se for dynaform sobre instância do dicionário).
+1. [ ] `./gradlew gerarTela -Ptela=<Tela>` (com `-Pinstancia=` se for dynaform sobre instância do dicionário).
 2. [ ] `<Tela>.js` declara `angular.module('<Tela>App', ['snk'])` e usa DI por array.
 3. [ ] Todo `.js` extra da tela listado em `launcher/<Tela>.body`; CSS em `launcher/<Tela>.include`; parâmetros do sistema lidos pela tela em `launcher/<Tela>.parameters`.
 4. [ ] Chamadas de serviço com prefixo `<addon>@` e `serviceName` casando com o `@Controller` do `-model`.
