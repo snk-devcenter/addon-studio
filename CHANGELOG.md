@@ -10,6 +10,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+## [3.5.9] - 2026-12-22
+
 ### Adicionado
 
 - Skill `data-dictionary` documenta a aba filha de pai com chave composta: ligação por todos os campos da chave já no primeiro deploy, como corrigir ligação que subiu parcial e como conferir no `server.log` e no dicionário.
@@ -574,7 +576,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 - Versão inicial do plugin `addon-studio`.
 
-[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.8...HEAD
+[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.9...HEAD
+[3.5.9]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.8...v3.5.9
 [3.5.8]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...v3.5.8
 [3.5.7]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.6...v3.5.7
 [3.5.6]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.5...v3.5.6
