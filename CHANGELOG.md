@@ -10,8 +10,13 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+### Adicionado
+
+- Skill `data-dictionary` documenta a aba filha de pai com chave composta: ligação por todos os campos da chave já no primeiro deploy, como corrigir ligação que subiu parcial e como conferir no `server.log` e no dicionário.
+
 ### Corrigido
 
+- Skill `data-dictionary` deixa de mostrar `@form-filter` em aba `OneToMany`: o exemplo passa a ser de pesquisa, que é o que o `@form-filter` filtra.
 - Scripts Python de conversão da skill `encoding` e do sub-agent `troubleshooter` deixam de esvaziar o arquivo quando há caractere fora do ISO-8859-1 (travessão, aspas curvas): o arquivo fica intacto e o script avisa.
 
 ## [3.5.8] - 2026-12-22
