@@ -10,6 +10,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+## [3.5.8] - 2026-12-22
+
 ### Alterado
 
 - Skill `build` usa `./gradlew` como padrão e `gradle` só em projeto sem wrapper; skills `sankhya-js` e `retrofit` seguem a mesma forma.
@@ -563,7 +565,8 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 - Versão inicial do plugin `addon-studio`.
 
-[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...HEAD
+[Não publicado]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.8...HEAD
+[3.5.8]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.7...v3.5.8
 [3.5.7]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.6...v3.5.7
 [3.5.6]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.5...v3.5.6
 [3.5.5]: https://github.com/snk-devcenter/addon-studio/compare/v3.5.4...v3.5.5
