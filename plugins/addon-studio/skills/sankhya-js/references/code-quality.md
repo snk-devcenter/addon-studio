@@ -97,7 +97,7 @@ Quem decide se um servico e acessivel e o backend, no `@Controller` do modulo `-
 
 ### Nao existe gate automatico
 
-O build do addon nao roda lint nem minifica o `.js` da tela: o arquivo vai como esta para o servidor e erro de sintaxe so aparece no navegador. Rode o lint do editor antes de commitar e abra a tela uma vez apos o deploy — nao confie em `gradle deployAddon` para acusar problema de frontend.
+O build do addon nao roda lint nem minifica o `.js` da tela: o arquivo vai como esta para o servidor e erro de sintaxe so aparece no navegador. Rode o lint do editor antes de commitar e abra a tela uma vez apos o deploy — nao confie em `./gradlew deployAddon` para acusar problema de frontend.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: retrofit
 description: Configura, revisa e debuga integração HTTP de saída em Sankhya Addon Studio — o addon como cliente de uma API de terceiro — usando Retrofit + Moshi + OkHttp — declara dependências `moduleLib` no `build.gradle`, escreve interface client (`@GET`/`@POST`/`@Body`/`@Path`/`@Query`/`@Headers`), faz wiring Guice via `@Provides @Singleton` em `@CustomModule`, cria interceptors OkHttp (autenticação, logging, headers). Use ao integrar API REST/JSON externa, ao consumir (não expor — expor endpoint do addon é `controller`), consumir endpoint de terceiro, adicionar lib Retrofit/Moshi/OkHttp, montar HTTP client, criar interceptor, ou diagnosticar `NoClassDefFoundError` runtime de classe Retrofit/OkHttp.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
@@ -427,5 +427,5 @@ Estes patterns são comuns mas opcionais. Skill não detalha — implemente conf
 - `value` — injetar base URL e timeouts via `@Value`
 - `test` — testar gateway com `MockWebServer` (OkHttp)
 - `controller-advice` — mapear `IntegrationApiException`/`IntegrationNetworkException` para HTTP errors do addon
-- `build` — comandos Gradle (`gradle deployAddon`)
+- `build` — comandos Gradle (`./gradlew deployAddon`)
 - `encoding` — garantir ISO-8859-1 após criar arquivos `.java`

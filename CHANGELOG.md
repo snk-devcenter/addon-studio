@@ -10,6 +10,20 @@ Tipos de entrada: `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Depreciado
 
 ## [Não publicado]
 
+### Alterado
+
+- Skill `build` usa `./gradlew` como padrão e `gradle` só em projeto sem wrapper; skills `sankhya-js` e `retrofit` seguem a mesma forma.
+- Sub-agent `addon-reviewer` trata `serviceName` sem sufixo `SP` como blocker.
+- Skill `controller` apresenta o controller fino como boa prática também no checklist.
+
+### Corrigido
+
+- Skill `callback` agenda integração externa com `AfterCommit` ou tabela-fila + `@Job`: `CompletableFuture` disparava antes do commit e a chamada saía mesmo com rollback.
+- Skill `database` e sub-agent `dbscript-builder` deixam de autorizar coluna nova em tabela nativa, em contradição com a regra de tabela de extensão.
+- Sub-agent `dbscript-builder` gera coluna decimal como `FLOAT(53)`/`FLOAT(126)`, igual à skill `database`.
+- Skill `business-rule` esclarece que `afterUpdate` ainda roda dentro da transação.
+- Frontmatter das skills declara a licença `MIT`, a mesma do repositório.
+
 ## [3.5.7] - 2026-12-21
 
 ### Adicionado

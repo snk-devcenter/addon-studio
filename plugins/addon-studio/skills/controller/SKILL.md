@@ -1,7 +1,7 @@
 ---
 name: controller
 description: Cria, revisa e refatora endpoints REST Sankhya com `@Controller` — `serviceName`, SP, `@Transactional`, DTOs, `@Valid`, mapeamento HTTP (GET/POST/PUT/DELETE), códigos de status. Use ao criar, alterar, revisar, auditar ou padronizar controllers REST, ao expor cadastro/feature via REST, ao integrar com app mobile/frontend, ao implementar listagem/lançamento/detalhamento/atualização/exclusão expostos por endpoint (pedido que só diz "listar/filtrar/paginar X" sem citar rota, REST ou app é a query, skill `repository`), ao receber spec de endpoint/API, ao declarar validação de entrada no DTO (`@Valid`, `@NotNull`, `@NotBlank`, `@Size` moram aqui; a resposta de erro da violação é `controller-advice`; injetar o repository/service no controller é `dependency-injection`), ao descobrir como chamar o endpoint de fora (URL a partir do `serviceName`/SP, chamada por Postman ou curl), ao trabalhar com arquivos `*Controller.java`, ou ao tocar em código com `@Controller`/`@GetMapping`/`@PostMapping`/`@RequestMapping`. NÃO usar para consumir API REST de terceiro — expor é aqui, consumir é `retrofit`.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
@@ -479,7 +479,7 @@ Exemplos completos — controller simples (CRUD) e controller completo (múltipl
 8. [ ] Usar `@Valid` em parametro dos metodos que recebem DTOs.
 9. [ ] Usar `@Transactional` em todo metodo que chega no repository — escrita e leitura (sessao JAPE, secao 3).
 10. [ ] Retornar tipo adequado conforme regra negocio (DTO resposta ou `void`).
-11. [ ] **NAO** colocar logica negocio — delegar para o service.
+11. [ ] Controller fino (boa pratica): regra de negocio delegada, conforme a organizacao do projeto.
 12. [ ] **NAO** capturar excecoes — deixar `@ControllerAdvice` tratar.
 13. [ ] Verificar se `@ControllerAdvice` cobre excecoes lancadas pelo service.
 

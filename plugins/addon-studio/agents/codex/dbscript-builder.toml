@@ -35,7 +35,7 @@ Ações:
 | Decisão | Opções |
 |---------|--------|
 | Tipo de operação | CREATE TABLE (tabela nova), ALTER TABLE ADD (adicionar coluna), ALTER TABLE MODIFY (modificar), ALTER TABLE DROP (remover), INSERT/UPDATE (dados de configuração) |
-| Tabela é nova ou nativa Sankhya? | Nova: CREATE TABLE permitido. Nativa: **somente** ALTER TABLE para colunas custom prefixadas com `<MOD3>_` |
+| Tabela é nova ou nativa Sankhya? | Nova: CREATE TABLE permitido. Nativa: sem DDL, salvo a exceção de legado da seção 4.3 |
 | Próximo `V<NNN>` | Sequencial — não pular números, não duplicar |
 | `executar` (atributo do `<sql>`) | `SE_NAO_EXISTIR` (CREATE/ADD), `SE_EXISTIR` (MODIFY/DROP), `SEMPRE` (INSERT idempotente — usar com cautela) |
 | `tipoObjeto` (atributo do `<sql>`) | `TABLE`, `COLUMN`, `FUNCTION`, `PROCEDURE`, `TRIGGER`, `VIEW`, `CONSTRAINT`, `PRIMARY KEY`, `FOREIGN KEY`, `INDEX` — combinado com `nomeObjeto` é o que o engine confere para decidir executar |
@@ -129,10 +129,10 @@ Ações:
      tipoObjeto="COLUMN" nomeObjeto="VALOR"
      descricao="Adicionar campo VALOR em PRXXYZCAB">
     <mssql>
-        ALTER TABLE PRXXYZCAB ADD VALOR NUMERIC(15,2)
+        ALTER TABLE PRXXYZCAB ADD VALOR FLOAT(53)
     </mssql>
     <oracle>
-        ALTER TABLE PRXXYZCAB ADD (VALOR NUMBER(15,2))
+        ALTER TABLE PRXXYZCAB ADD (VALOR FLOAT(126))
     </oracle>
 </sql>
 ```
@@ -146,7 +146,7 @@ Ações:
         CREATE TABLE PRXXYZCAB (
         CODCAB INT NOT NULL,
         DESCRICAO VARCHAR(200),
-        VALOR NUMERIC(15,2),
+        VALOR FLOAT(53),
         ...
         )
     </mssql>
@@ -211,7 +211,7 @@ Macros SQL Sankhya (`dbDate`, `nullValue`, etc.) funcionam em `<expression>` do 
 |-------|----------|--------|---------|
 | 1 | CREATE_TABLE | PRXXYZCAB | PK CODCAB |
 | 2 | ALTER_TABLE | PRXXYZCAB | ADD DESCRICAO VARCHAR(200) |
-| 3 | ALTER_TABLE | PRXXYZCAB | ADD VALOR NUMERIC(15,2) |
+| 3 | ALTER_TABLE | PRXXYZCAB | ADD VALOR FLOAT(53) |
 
 ### Próximos passos sugeridos
 

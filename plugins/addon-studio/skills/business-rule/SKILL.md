@@ -1,7 +1,7 @@
 ---
 name: business-rule
 description: Cria, revisa e refatora regras de negócio Sankhya com `@BusinessRule` (interface `Regra` + `ContextoRegra`) para barramento de eventos do módulo comercial, liberação de limite e regras transacionais. Use ao criar, alterar, revisar, auditar ou padronizar regras de negócio do comercial (nota, pedido, fatura, limite de crédito), ao implementar `beforeInsert`/`beforeUpdate`/`beforeDelete`/`afterInsert`/`afterUpdate`/`afterDelete` de `Regra`, ao trabalhar com arquivos `*Regra.java`, ou ao tocar em código com `@BusinessRule`. NÃO usar quando o documento é Nota de Entrada (compra) ou quando o gancho é o ponto de confirmação em si, na Central ou no Portal de Vendas — isso é `@Callback`/`ICustomCallBack`, skill `callback`. NÃO usar para evento de persistência de qualquer tabela — documento nativo (pedido, nota) ou tabela `AD_` do próprio addon — fora do barramento: validar/preencher campo no insert, auditoria de alteração (quem mudou e quando), mudança de status, bloquear exclusão — isso é `@Listener`/`PersistenceEventAdapter`, skill `listener`.
-license: Proprietary
+license: MIT
 compatibility: Sankhya Addon Studio 2.0 (Wildfly/EJB + JAPE SDK). Java 8, Gradle, ISO-8859-1.
 ---
 
@@ -83,7 +83,7 @@ A interface declara **6 metodos abstratos, sem default** — toda classe `implem
 | `beforeInsert(ctx)`| Antes de inserir o documento                        | Raramente usado — prefira `@Listener`     |
 | `afterInsert(ctx)` | Apos inserir o documento                            | Raramente usado — prefira `@Listener`     |
 | `beforeUpdate(ctx)`| Antes de atualizar (inclui confirmacao/faturamento) | **Caso de uso principal**                 |
-| `afterUpdate(ctx)` | Apos atualizar (inclui confirmacao/faturamento)     | Integracao pos-confirmacao (pos-commit)   |
+| `afterUpdate(ctx)` | Apos atualizar, ainda na transacao (inclui confirmacao/faturamento) | Agendar integracao com `AfterCommit` |
 | `beforeDelete(ctx)`| Antes de excluir o documento                        | Raramente usado — prefira `@Listener`     |
 | `afterDelete(ctx)` | Apos excluir o documento                            | Raramente usado — prefira `@Listener`     |
 
